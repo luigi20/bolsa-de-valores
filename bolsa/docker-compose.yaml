@@ -1,9 +1,10 @@
-version: "3"
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.3.0
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
+    networks:
+      - kafka-network
 
   kafka:
     image: confluentinc/cp-kafka:7.3.0
@@ -20,6 +21,8 @@ services:
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,OUTSIDE://0.0.0.0:9094
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,OUTSIDE://localhost:9094
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,OUTSIDE:PLAINTEXT
+    networks:
+      - kafka-network
 
   control-center:
     image: confluentinc/cp-enterprise-control-center:7.3.0
@@ -32,3 +35,10 @@ services:
       CONTROL_CENTER_BOOTSTRAP_SERVERS: "kafka:9092"
       CONTROL_CENTER_REPLICATION_FACTOR: 1
       PORT: 9021
+    networks:
+      - kafka-network
+
+networks:
+  kafka-network:
+    external: true
+    name: kafka-network

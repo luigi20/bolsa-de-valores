@@ -13,6 +13,7 @@ import (
 )
 
 func main() {
+	fmt.Println("Aplicação Go iniciada!")
 	ordersIn := make(chan *entity.Order)
 	ordersOut := make(chan *entity.Order)
 	wg := &sync.WaitGroup{}
@@ -43,6 +44,7 @@ func main() {
 			order := transformer.TransformInput(tradeInput)
 			ordersIn <- order
 		}
+
 	}()
 
 	for res := range ordersOut {

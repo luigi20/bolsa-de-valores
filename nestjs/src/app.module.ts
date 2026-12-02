@@ -1,19 +1,24 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from './infra/prisma.module';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { PrismaModule } from './prisma/prisma.module';
 import { AssetsModule } from './assets/assets.module';
 import { WalletsModule } from './wallets/wallets.module';
-import { WalletAssetsModule } from './wallet_assets/wallet_assets.module';
 import { OrdersModule } from './orders/orders.module';
+import { MongooseModule } from '@nestjs/mongoose';
+import { ConfigModule } from '@nestjs/config';
+import { SimulateAssetsPriceCommand } from './simulate-assets-price.command';
 
 @Module({
   imports: [
-    OrdersModule,
+    ConfigModule.forRoot(),
     PrismaModule,
     AssetsModule,
     WalletsModule,
-    WalletAssetsModule,
+    OrdersModule,
+    MongooseModule.forRoot(process.env.DATABASE_URL),
   ],
-  controllers: [],
-  providers: [],
+  controllers: [AppController],
+  providers: [AppService, SimulateAssetsPriceCommand],
 })
 export class AppModule {}

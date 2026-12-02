@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    container_name: front-bolsa
+    ports:
+      - 3001:3000
+    environment:
+      NODE_OPTIONS: "--dns-result-order=ipv4first"
+    volumes:
+      - .:/app
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    networks:
+      - app-network
+      - kafka-network
+
+networks:
+  app-network:
+    driver: bridge
+
+  kafka-network:
+    external: true
+    name: kafka-network
+
+# /etc/hosts (Linux ou Mac)
+
+# 127.0.0.1 host.docker.internal
+
+# C:\Windows\system32\drivers\etc\hosts (Windows)
+
+# 127.0.0.1 host.docker.internal

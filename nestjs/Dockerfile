@@ -1,15 +1,9 @@
-FROM node:24-bookworm
+FROM node:20-slim
 
-WORKDIR /app
+RUN apt-get update -y && apt-get install -y openssl
 
-COPY package*.json ./
+WORKDIR /home/node/app
 
-RUN npm install --legacy-peer-deps
+USER node
 
-COPY . .
-
-RUN npx prisma generate
-
-EXPOSE 3333
-
-CMD ["npm", "run", "start:dev"]
+CMD [ "tail", "-f", "/dev/null" ]

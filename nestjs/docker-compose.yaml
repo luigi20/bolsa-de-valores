@@ -1,62 +1,54 @@
+version: '3'
+
 services:
+  app:
+    build: .
+    ports:
+      - 3000:3000
+      - 5555:5555
+    volumes:
+      - .:/home/node/app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      # não use docker desktop (linux) ou (windows)
+  
   db:
-    image: mongo:9.0
-    container_name: db
-    ports:
-      - '27017:27017'
-    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
+    # instead of using image bitnami/mongodb:5.0.17 (it's not working), this image builds a replicaset in its own Dockerfile
+    build: ./mongo_rs
+    #image: bitnami/mongodb:5.0.17
+    #image: mongo:5.0.17
+    #command: mongod --replSet my-mongo-set
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_PASSWORD: root
+      MONGO_REPLICA_HOST: db
+      # MONGODB_REPLICA_SET_MODE: primary
+      # MONGODB_REPLICA_SET_KEY: 123456
+      MONGODB_DATABASE: nest
     volumes:
-      - mongodb_data:/data/db
-    networks:
-      - app-network
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'mongosh',
-          '--quiet',
-          '--eval',
-          'quit(db.hello().isWritablePrimary ? 0 : 1)',
-        ]
-      interval: 5s
-      timeout: 10s
-      retries: 15
-      start_period: 20s
-
-  migrate_wallet:
-    build: .
-    container_name: nest-migrate-wallet
-    env_file:
-      - .env
-    depends_on:
-      db:
-        condition: service_healthy
-    command: sh -c "yarn prisma db push && yarn prisma generate"
-    networks:
-      - app-network
-
-  api:
-    build: .
-    container_name: nestjs
-    env_file:
-      - .env
-    ports:
-      - '3000:3000'
-    depends_on:
-      db:
-        condition: service_healthy
-      migrate_wallet:
-        condition: service_completed_successfully
-    volumes:
-      - .:/app
-    command: sh -c "yarn prisma generate && yarn start:dev"
-    networks:
-      - app-network
-
-networks:
-  app-network:
-    driver: bridge
+      - ./mongodb_data:/bitnami/mongodb
+  
+  # se você usou a configuração acima no seu Mac m1/m2 e não der certo, tenta esta
+  # db:
+  #   build: ./.docker/mongo
+  #   environment:
+  #     MONGO_INITDB_ROOT_PASSWORD: root
+  #     MONGO_REPLICA_HOST: db
+  #   volumes:
+  #      - mongodb_data:/data/db
 
 volumes:
   mongodb_data:
     driver: local
+
+networks:
+  my-network:
+    external: true
+# //Linux ou Mac
+# /etc/hosts
+
+# 127.0.0.1 host.docker.internal
+
+# //Windows
+# C:\Windows\system32\drivers\etc\hosts (bloco de notas como administrador)
+# 127.0.0.1 host.docker.internal
