@@ -59,3 +59,13 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /generated/prisma
+
+# Node.js
+node_modules/
+
+# Next.js
+.next/
+
+# Build e testes
+dist/
+coverage/
